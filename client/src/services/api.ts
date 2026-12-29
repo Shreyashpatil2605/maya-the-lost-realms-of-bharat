@@ -12,6 +12,14 @@ import type {
   WorldState,
 } from '../types/game';
 
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL || '').trim();
+export const API_BASE_URL = RAW_API_BASE.replace(/\/+$/, '');
+
+export function apiUrl(path: string): string {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return API_BASE_URL ? `${API_BASE_URL}${normalized}` : normalized;
+}
+
 export interface DiscoveredQuestPayload {
   questId: string;
   npcId: string;
@@ -61,7 +69,7 @@ export async function sendNpcDialogue(params: {
   const timeoutId = window.setTimeout(() => controller.abort(), 14000);
 
   try {
-    const res = await fetch('/api/dialogue', {
+    const res = await fetch(apiUrl('/api/dialogue'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(params),
@@ -83,7 +91,7 @@ export async function fetchNpcRiddle(
   npcId: string,
   language: LanguageCode = 'en',
 ): Promise<RiddleChallenge> {
-  const res = await fetch('/api/quests/riddle', {
+  const res = await fetch(apiUrl('/api/quests/riddle'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ npcId, language }),
@@ -99,7 +107,7 @@ export async function submitRiddleAnswer(
   riddleId: string,
   answer: string,
 ): Promise<RiddleAnswerResponse> {
-  const res = await fetch('/api/quests/riddle/answer', {
+  const res = await fetch(apiUrl('/api/quests/riddle/answer'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ riddleId, answer }),
@@ -115,7 +123,7 @@ export async function fetchDynamicSideQuest(
   regionId = 'forgotten_village',
   language: LanguageCode = 'en',
 ): Promise<DynamicSideQuestResponse> {
-  const res = await fetch('/api/quests/side-quest', {
+  const res = await fetch(apiUrl('/api/quests/side-quest'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ regionId, language }),
@@ -144,7 +152,7 @@ export async function requestTextToSpeech(params: {
   language: LanguageCode;
   npcId: string;
 }): Promise<TtsResponse> {
-  const res = await fetch('/api/speech/tts', {
+  const res = await fetch(apiUrl('/api/speech/tts'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -160,7 +168,7 @@ export async function requestSpeechToText(params: {
   mimeType: string;
   language: LanguageCode;
 }): Promise<SttResponse> {
-  const res = await fetch('/api/speech/stt', {
+  const res = await fetch(apiUrl('/api/speech/stt'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -190,7 +198,7 @@ export async function requestSkillCheck(params: {
   heroClass: HeroClassId;
   language: LanguageCode;
 }): Promise<SkillCheckResponse> {
-  const res = await fetch('/api/dm/skill-check', {
+  const res = await fetch(apiUrl('/api/dm/skill-check'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -217,7 +225,7 @@ export async function submitBranchChoice(params: {
   heroClass: HeroClassId;
   language: LanguageCode;
 }): Promise<BranchChoiceResponse> {
-  const res = await fetch('/api/dm/branch-choice', {
+  const res = await fetch(apiUrl('/api/dm/branch-choice'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -233,7 +241,7 @@ export async function fetchEncounterNarration(params: {
   heroClass: HeroClassId;
   language: LanguageCode;
 }): Promise<{ narration: string; source: 'sarvam' | 'fallback' }> {
-  const res = await fetch('/api/dm/encounter-narration', {
+  const res = await fetch(apiUrl('/api/dm/encounter-narration'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -267,7 +275,7 @@ export async function submitQuestBranch(params: {
   optionId: string;
   language: LanguageCode;
 }): Promise<QuestBranchResponse> {
-  const res = await fetch('/api/quests/branch', {
+  const res = await fetch(apiUrl('/api/quests/branch'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -305,7 +313,7 @@ export async function applyRelationshipAction(params: {
   actionKey?: string;
   currentRecord?: NpcRelationshipRecord;
 }): Promise<RelationshipActionResponse> {
-  const res = await fetch('/api/relationships/action', {
+  const res = await fetch(apiUrl('/api/relationships/action'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -327,7 +335,7 @@ export async function triggerWorldEvent(params: {
   eventId: string;
   currentWorldState?: WorldState;
 }): Promise<WorldEventResponse> {
-  const res = await fetch('/api/world/event', {
+  const res = await fetch(apiUrl('/api/world/event'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -343,7 +351,7 @@ export async function evaluateEnding(params: {
   relationships: Record<string, NpcRelationshipRecord>;
   completedQuests: number;
 }): Promise<StoryEnding> {
-  const res = await fetch('/api/world/ending', {
+  const res = await fetch(apiUrl('/api/world/ending'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -382,7 +390,7 @@ export async function performExplorationCheck(payload: {
   language: string;
 }): Promise<ExplorationCheckResult> {
   try {
-    const res = await fetch('/api/dm/explore-check', {
+    const res = await fetch(apiUrl('/api/dm/explore-check'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),

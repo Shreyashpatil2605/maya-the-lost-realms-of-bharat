@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { apiUrl } from '../services/api';
 
 const ACHIEVEMENTS_LIST = [
   { id: 'first_blood', title: 'First Blood', description: 'Defeat your first enemy in combat.', xp: 20 },
@@ -37,7 +38,7 @@ export function AchievementsModal({
 
   useEffect(() => {
     if (tab !== 'leaderboards') return;
-    fetch('/api/progression/leaderboards')
+    fetch(apiUrl('/api/progression/leaderboards'))
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data) {

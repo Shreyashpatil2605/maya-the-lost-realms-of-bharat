@@ -29,6 +29,7 @@ import {
 import { EventBus, GameEvents, type TacticalHudSnapshot } from './game/EventBus';
 import { PhaserGame, type InitialSceneKey } from './game/PhaserGame';
 import {
+  apiUrl,
   applyRelationshipAction,
   evaluateEnding,
   fetchEncounterNarration,
@@ -885,7 +886,7 @@ export function App() {
       if (coins < costCoins || oreQty < needOre) return;
 
       try {
-        const res = await fetch('/api/economy/upgrade', {
+        const res = await fetch(apiUrl('/api/economy/upgrade'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -927,7 +928,7 @@ export function App() {
       if (!hasMats) return;
 
       try {
-        const res = await fetch('/api/economy/craft', {
+        const res = await fetch(apiUrl('/api/economy/craft'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ recipeId, coins, inventory }),
@@ -1639,7 +1640,7 @@ export function App() {
         setBestEndlessScore(score);
       }
       if (payload.kills > 0) unlockAchievement('first_blood');
-      void fetch('/api/progression/leaderboard', {
+      void fetch(apiUrl('/api/progression/leaderboard'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -2149,7 +2150,7 @@ export function App() {
               if (!slot) return;
               setCloudStatus('Uploading to cloud...');
               try {
-                const res = await fetch(`/api/saves/${encodeURIComponent(cloudAccountId)}/${encodeURIComponent(slotId)}`, {
+                const res = await fetch(apiUrl(`/api/saves/${encodeURIComponent(cloudAccountId)}/${encodeURIComponent(slotId)}`), {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ slot }),
@@ -2162,7 +2163,7 @@ export function App() {
             onPullCloud={async () => {
               setCloudStatus('Fetching cloud saves...');
               try {
-                const res = await fetch(`/api/saves/${encodeURIComponent(cloudAccountId)}`);
+                const res = await fetch(apiUrl(`/api/saves/${encodeURIComponent(cloudAccountId)}`));
                 if (!res.ok) {
                   setCloudStatus('Failed to pull cloud saves.');
                   return;
